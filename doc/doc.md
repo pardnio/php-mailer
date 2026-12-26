@@ -1,6 +1,6 @@
 # php-mailer - Documentation
 
-Last updated: 2026-10-25
+Last updated: 2026-12-26
 
 > Back to [README](../README.md)
 
@@ -8,7 +8,7 @@ Last updated: 2026-10-25
 
 - PHP 8.0 or higher
 - Composer
-- `phpmailer/phpmailer` `^6.9` (installed automatically)
+- PHPMailer 7.4 or higher, installed as shown below
 - A working SMTP account (Gmail requires an app password)
 - Environment variables available in `$_ENV` (`variables_order` containing `E`, or a loader such as `vlucas/phpdotenv`)
 
@@ -17,15 +17,17 @@ Last updated: 2026-10-25
 ### Using Composer
 
 ```bash
-composer require pardnchiu/mailer
+composer require pardnchiu/mailer "phpmailer/phpmailer:7.5.0 as 6.12.0"
 ```
+
+The package asks for PHPMailer 6.9, and Composer refuses those versions because of security advisories. The second argument installs PHPMailer 7.5.0 in their place. Composer also reports the package as abandoned and still installs it.
 
 ### From Source
 
 ```bash
 git clone https://github.com/pardnio/php-mailer.git
 cd php-mailer
-composer install
+composer require "phpmailer/phpmailer:7.5.0 as 6.12.0"
 ```
 
 The package maps `pardnchiu\` to `src/` via PSR-4.
@@ -108,7 +110,7 @@ try {
 
 ### Advanced: Bulk Sending
 
-`sendBulk()` calls `send()` once per recipient; any failure throws and stops the remaining sends, so the result array only holds messages that went out.
+`sendBulk()` calls `send()` once per recipient; the first failure throws and stops the remaining sends, and the results so far are not returned. To continue after a failure, call `send()` in your own loop with `try` and `catch`.
 
 ```php
 <?php
@@ -141,17 +143,17 @@ try {
 ### Mailer::send
 
 ```php
-public static function send(array $config): bool
+Mailer::send($config)
 ```
 
-Creates a new instance and sends one message, returning `true` on success; failures throw `\Exception("郵件發送失敗: <PHPMailer ErrorInfo> - <original message>")`. Recipients, CC, BCC, and reply-to lists are cleared after each send.
+Creates a new instance and sends one message, returning `true` on success; failures throw `\Exception("郵件發送失敗: <PHPMailer ErrorInfo> - <original message>")`. If the server refuses some of the addresses, the message still goes to the others and the call throws.
 
 | Key | Type | Required | Default | Description |
 |-----|------|----------|---------|-------------|
 | `email` | `string \| array` | Yes | - | Recipients; arrays may mix `"addr"` and `"addr" => "name"` |
 | `subject` | `string` | Yes | - | Subject |
 | `body` | `string` | Yes | - | Body |
-| `altBody` | `string` | No | - | Plain-text alternative body |
+| `altBody` | `string` | No | - | Plain-text alternative body; when set, `body` is sent as HTML |
 | `fromEmail` | `string` | No | `MAIL_SERVICE_USER` | Sender address |
 | `fromName` | `string` | No | - | Sender name |
 | `cc` | `string \| array` | No | `[]` | CC, same format as `email` |
@@ -162,7 +164,7 @@ Creates a new instance and sends one message, returning `true` on success; failu
 ### Mailer::sendBulk
 
 ```php
-public static function sendBulk(array $recipients, string $subject, string $body, array $options = []): array
+Mailer::sendBulk($recipients, $subject, $body, $options = [])
 ```
 
 Sends one message per recipient; `$options` takes the remaining `send()` keys, with `sleep(rand(1, 3))` between messages. Returns an array keyed by the `$recipients` keys with each `send()` result as value.

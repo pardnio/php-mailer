@@ -1,6 +1,6 @@
 # php-mailer - 技術文件
 
-最後更新：2026-10-25
+最後更新：2026-12-26
 
 > 返回 [README](./README.zh.md)
 
@@ -8,7 +8,7 @@
 
 - PHP 8.0 以上
 - Composer
-- `phpmailer/phpmailer` `^6.9`（安裝時自動帶入）
+- PHPMailer 7.4 以上，依下方方式安裝
 - 可用的 SMTP 帳號（Gmail 需使用應用程式密碼）
 - 環境變數需寫入 `$_ENV`（`variables_order` 含 `E`，或使用 `vlucas/phpdotenv` 等載入器）
 
@@ -17,15 +17,17 @@
 ### 使用 Composer
 
 ```bash
-composer require pardnchiu/mailer
+composer require pardnchiu/mailer "phpmailer/phpmailer:7.5.0 as 6.12.0"
 ```
+
+套件要求 PHPMailer 6.9，而 Composer 會因安全性公告拒絕安裝這些版本。第二個參數改為安裝 PHPMailer 7.5.0。Composer 也會提示這個套件已標為 abandoned，但仍會完成安裝。
 
 ### 從原始碼
 
 ```bash
 git clone https://github.com/pardnio/php-mailer.git
 cd php-mailer
-composer install
+composer require "phpmailer/phpmailer:7.5.0 as 6.12.0"
 ```
 
 套件以 PSR-4 將 `pardnchiu\` 對應至 `src/`。
@@ -108,7 +110,7 @@ try {
 
 ### 進階：批次寄送
 
-`sendBulk()` 逐封呼叫 `send()`，任一封失敗會拋出例外並中止剩餘寄送；結果陣列只包含已成功寄出的項目。
+`sendBulk()` 逐封呼叫 `send()`，第一封失敗就會拋出例外並中止剩餘寄送，先前的結果也不會回傳。要在失敗後繼續，請在自己的迴圈中以 `try` 與 `catch` 呼叫 `send()`。
 
 ```php
 <?php
@@ -141,17 +143,17 @@ try {
 ### Mailer::send
 
 ```php
-public static function send(array $config): bool
+Mailer::send($config)
 ```
 
-建立新實例並寄出一封郵件，成功回傳 `true`；失敗拋出 `\Exception("郵件發送失敗: <PHPMailer ErrorInfo> - <原始訊息>")`。每次寄送後清空收件人、副本、密件副本與回覆地址。
+建立新實例並寄出一封郵件，成功回傳 `true`；失敗拋出 `\Exception("郵件發送失敗: <PHPMailer ErrorInfo> - <原始訊息>")`。伺服器拒絕部分地址時，郵件仍會寄給其他收件人，呼叫則拋出例外。
 
 | 鍵 | 型別 | 必填 | 預設值 | 說明 |
 |----|------|------|--------|------|
 | `email` | `string \| array` | 是 | - | 收件人；陣列可混用 `"addr"` 與 `"addr" => "name"` |
 | `subject` | `string` | 是 | - | 主旨 |
 | `body` | `string` | 是 | - | 本文 |
-| `altBody` | `string` | 否 | - | 純文字備援本文 |
+| `altBody` | `string` | 否 | - | 純文字備援本文；設定後 `body` 會以 HTML 寄出 |
 | `fromEmail` | `string` | 否 | `MAIL_SERVICE_USER` | 寄件地址 |
 | `fromName` | `string` | 否 | - | 寄件人名稱 |
 | `cc` | `string \| array` | 否 | `[]` | 副本，格式同 `email` |
@@ -162,7 +164,7 @@ public static function send(array $config): bool
 ### Mailer::sendBulk
 
 ```php
-public static function sendBulk(array $recipients, string $subject, string $body, array $options = []): array
+Mailer::sendBulk($recipients, $subject, $body, $options = [])
 ```
 
 對每位收件人各寄一封，`$options` 接受 `send()` 的其餘鍵；每封之間 `sleep(rand(1, 3))`。回傳以 `$recipients` 鍵為鍵、`send()` 結果為值的陣列。

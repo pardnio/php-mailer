@@ -1,9 +1,12 @@
-最後更新：2026-10-25
+最後更新：2026-12-26
 
 > [!NOTE]
-> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成，英文版請參閱 [這裡](../README.md)。
+> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成。
 
----
+> [!WARNING]
+> **已於 2026-10-30 封存。** php-mailer 不再維護，最終版本為 `v1.0.0`；套件仍保留在 Packagist，但不再發布新功能、錯誤修正或安全性更新，也不再受理 issue 與 pull request。
+
+***
 
 <p align="center">
 <strong>SEND SMTP MAIL IN ONE STATIC CALL!</strong>
@@ -11,10 +14,15 @@
 
 <p align="center">
 <a href="https://packagist.org/packages/pardnchiu/mailer"><img src="https://img.shields.io/packagist/v/pardnchiu/mailer?include_prereleases&style=for-the-badge" alt="Packagist"></a>
+<a href="https://packagist.org/packages/pardnchiu/mailer"><img src="https://img.shields.io/packagist/dt/pardnchiu/mailer?include_prereleases&style=for-the-badge" alt="Downloads"></a>
 <a href="https://packagist.org/packages/pardnchiu/mailer"><img src="https://img.shields.io/packagist/l/pardnchiu/mailer?include_prereleases&style=for-the-badge" alt="License"></a>
 </p>
 
----
+<p align="center">
+<a href="../README.md">English</a> · <strong>繁體中文</strong> · <a href="./README.ja.md">日本語</a> · <a href="./README.ko.md">한국어</a> · <a href="https://php-mailer.pardn.io/zh/">文件</a>
+</p>
+
+***
 
 > PHP 郵件函式庫，具備環境變數 SMTP 設定、依埠號自動加密與防限流批次寄送
 
@@ -27,7 +35,7 @@
 
 ## 功能特點
 
-> `composer require pardnchiu/mailer` · [完整文件](./doc.zh.md)
+> `composer require pardnchiu/mailer "phpmailer/phpmailer:7.5.0 as 6.12.0"` · [完整文件](./doc.zh.md)
 
 - **環境變數即設定** — SMTP 主機、帳密、埠號與編碼全部從環境變數讀取，程式端一行靜態呼叫就能寄信。
 - **依埠號自動加密** — 埠號 465 自動使用 SMTPS，其餘埠號使用 STARTTLS，不必手動指定加密方式。
@@ -58,9 +66,9 @@ graph TB
 Just [open an issue](https://github.com/pardnio/php-mailer/issues/new) to share an idea.
 
 <a href="https://github.com/pardnio/php-mailer/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=pardnio/php-mailer&cache_bust=2026-10-25" alt="php-mailer contributors" />
+  <img src="https://contrib.rocks/image?repo=pardnio/php-mailer&cache_bust=2026-12-26" alt="php-mailer contributors" />
 </a>
 
----
+***
 
 ©️ 2025 [邱敬幃 Pardn Chiu](https://www.linkedin.com/in/pardnchiu)
